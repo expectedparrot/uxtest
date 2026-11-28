@@ -4,6 +4,8 @@
   <img src="docs/assets/uxtest-package.png" width="760" alt="Expected Parrot considering what action to take on a web page">
 </p>
 
+Planning a study with UXTest? Read the [workflow guide](GUIDE.md) before drafting the plan. It is available before installation.
+
 ## Copy and paste into Codex or Claude Code
 
 ```text
