@@ -162,6 +162,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--human", action="store_true", help="Use human-readable terminal output instead of the default JSON envelope.")
     sub = parser.add_subparsers(dest="command", required=True)
 
+    sub.add_parser("guide", help="Read the installed operating guide.").set_defaults(func=cmd_docs_show, name="root")
+    sub.add_parser("next", help="Suggest a next step from local study state.").set_defaults(func=cmd_next)
+
     init = sub.add_parser("init", help="Create a uxtest_store store.")
     init.add_argument("--force", action="store_true")
     init.add_argument("--project-name")
@@ -657,6 +660,29 @@ def cmd_study_run(args: argparse.Namespace) -> None:
     )
     for run_dir in run_dirs:
         print(run_dir.relative_to(store.root))
+
+
+def cmd_next(args: argparse.Namespace) -> None:
+    try:
+        status = find_store(override=args.store).status()
+    except StoreError as exc:
+        if exc.exit_code != 3:
+            raise
+        status = None
+
+    if status is None:
+        command = "uxtest init"
+    elif status["incomplete_runs"]:
+        command = "uxtest show --help"
+    elif status["runs"]:
+        command = "uxtest report guide <study-id>"
+    elif status["studies"]:
+        command = "uxtest study run --help"
+    elif status["fixtures"]:
+        command = "uxtest fixture validate --help"
+    else:
+        command = "uxtest examples list"
+    print(json.dumps({"state": status, "next_command": command}))
 
 
 def cmd_status(args: argparse.Namespace) -> None:

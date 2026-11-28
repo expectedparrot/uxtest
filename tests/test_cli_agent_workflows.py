@@ -336,3 +336,14 @@ def _store_with_batch_study(tmp_path, *, title, outcome, finding_title, final_ur
     (analysis_dir / "report.html").write_text("<!doctype html><title>Report</title>", encoding="utf-8")
     (analysis_dir / "log.html").write_text("<!doctype html><title>Log</title>", encoding="utf-8")
     return store, study_dir.name
+
+
+def test_next_suggests_setup_then_examples(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("UXTEST_DIR", raising=False)
+    main(["next"])
+    assert json.loads(capsys.readouterr().out)["data"]["next_command"] == "uxtest init"
+    main(["init"])
+    capsys.readouterr()
+    main(["next"])
+    assert json.loads(capsys.readouterr().out)["data"]["next_command"] == "uxtest examples list"
